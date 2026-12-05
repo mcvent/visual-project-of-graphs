@@ -1,0 +1,14 @@
+﻿D
+W
+V A
+V B
+V C
+V D
+V E
+E A B 30
+E A D 20
+E B E 40
+E A C 40
+E C E 30
+E C D 20
+E D E 30

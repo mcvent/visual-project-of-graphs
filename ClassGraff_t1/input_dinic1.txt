@@ -1,0 +1,16 @@
+﻿D
+W
+V S
+V A
+V B
+V C
+V D
+V T
+E S A 10
+E S B 5
+E A B 15
+E A C 10
+E B D 10
+E C D 5
+E C T 10
+E D T 10

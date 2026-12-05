@@ -1,0 +1,17 @@
+bin/                                                                                                                                                         
+obj/                                                                                                                                                         
+out/                                                                                                                                                         
+                                                                                                                                                              
+# Visual Studio / Rider / VS Code                                                                                                                            
+.vs/                                                                                                                                                         
+.idea/                                                                                                                                                       
+.vscode/                                                                                                                                                     
+*.user                                                                                                                                                       
+*.suo                                                                                                                                                                                                                                                                                                                   
+*.zip                                                                                                                                                                                                                                                                                            
+*log                                                                                                                                                        
+*.tmp                                                                                                                                                        
+                                                                                                                                                            
+# NuGet                                                                                                                                                      
+*.nupkg                                                                                                                                                      
+packages/           

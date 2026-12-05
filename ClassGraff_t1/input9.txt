@@ -1,0 +1,11 @@
+﻿D
+W
+V A
+V B
+V C
+V D
+V E
+E A B 2
+E A C 5
+E B C 1
+E C D 3
