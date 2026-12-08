@@ -17,6 +17,76 @@ namespace ClassGraff_t1.Visual
         private readonly SplitContainer _mainSplit = new();
         private readonly TextBox _txtSource = new();
 
+        // Файл с примером графа, подходящий каждому алгоритму (индекс = SelectedIndex комбобокса)
+        private static readonly string?[] AlgorithmFiles =
+        {
+            "input4.txt", "input7.txt", "input1.txt", "input9.txt", "input2.txt",
+            "input3.txt", "input10.txt", "input8.txt", "input~11.txt", "input_dinic1.txt"
+        };
+
+        private const string HelpIntro =
+            "Это приложение — творческое задание по курсу теории графов. " +
+            "Оно визуализирует десять классических алгоритмов на графах: загружает граф " +
+            "из текстового файла (вершины и рёбра), рисует его на панели, позволяет " +
+            "перетаскивать вершины, редактировать описание графа в боковом поле и запускать " +
+            "алгоритмы с подсветкой результата прямо на графе и выводом в журнал.\r\n\r\n" +
+            "Ниже — условия задач, реализованных в программе:";
+
+        // Условия задач из tz.txt, привязанные к индексам алгоритмов
+        private static readonly (string Title, string Text)[] HelpTasks =
+        {
+            ("1. Вычисление степеней вершин графа",
+             "Дан неориентированный граф G = (V, E), состоящий из N вершин и M рёбер. " +
+             "Для каждой вершины графа необходимо вычислить и вывести её степень " +
+             "(количество инцидентных ей рёбер)."),
+            ("2. Поиск вершины по условию смежности",
+             "Дан ориентированный граф G = (V, E) и две выделенные вершины u и v. Требуется определить, " +
+             "существует ли в графе такая вершина w, в которую ведёт прямая дуга из вершины u (u → w), " +
+             "но отсутствует прямая дуга из вершины v (v ↛ w). Если такая вершина существует, необходимо " +
+             "вывести её (или любую из подходящих); в противном случае вывести соответствующее сообщение."),
+            ("3. Дополнение орграфа до неориентированного графа",
+             "Дан ориентированный граф G = (V, E). Требуется построить и вывести новый неориентированный граф G', " +
+             "полученный путём симметричного замыкания исходного орграфа (добавления недостающих обратных дуг " +
+             "для каждой существующей дуги и устранения кратных связей так, чтобы любая пара вершин, связанная " +
+             "хотя бы в одном направлении, стала соединена неориентированным ребром)."),
+            ("4. Определение корня в ориентированном ациклическом графе (DAG)",
+             "Определение: корнем ориентированного ациклического графа (DAG) называется такая вершина u, " +
+             "из которой существует хотя бы один ориентированный путь в каждую из остальных вершин графа.\r\n" +
+             "Условие: дан ориентированный граф без циклов. Требуется определить, существует ли в нём " +
+             "корневая вершина, и при её наличии вывести её номер."),
+            ("5. Кратчайшие расстояния до заданного подмножества вершин (Multi-source BFS)",
+             "Дан невзвешенный граф G = (V, E) и некоторое подмножество целевых вершин S ⊆ V. Для каждой " +
+             "вершины v ∈ V требуется найти длину кратчайшего пути (измеряемого количеством рёбер) от неё " +
+             "до ближайшей вершины из множества S."),
+            ("6. Алгоритм Краскала (построение минимального остовного дерева)",
+             "Дан связный взвешенный неориентированный граф G = (V, E), содержащий N вершин и M рёбер. Требуется " +
+             "найти в нём остовное дерево (каркас) минимального суммарного веса, используя алгоритм Краскала " +
+             "(с применением системы непересекающихся множеств — DSU). Вывести суммарный вес найденного остова " +
+             "и список входящих в него рёбер."),
+            ("7. Поиск кратчайшего пути между двумя вершинами",
+             "Дан взвешенный граф G = (V, E) (без циклов отрицательного веса) и две вершины: стартовая u " +
+             "и конечная v. Требуется найти минимальное расстояние между ними, а также восстановить и вывести " +
+             "сам кратчайший путь в виде последовательности вершин от u до v."),
+            ("8. Вычисление эксцентриситета вершин и радиуса графа",
+             "Определение: эксцентриситетом вершины v называется максимальное из всех кратчайших расстояний " +
+             "от других вершин графа до вершины v: ε(v) = max d(u, v). Радиусом графа называется минимальный " +
+             "из эксцентриситетов всех его вершин: R(G) = min ε(v).\r\n" +
+             "Условие: дан связный взвешенный граф. Требуется вычислить эксцентриситет для каждой вершины " +
+             "и определить радиус заданного графа."),
+            ("9. Поиск всех циклов отрицательного веса (*)",
+             "Дан ориентированный взвешенный граф G = (V, E), в котором веса рёбер могут принимать отрицательные " +
+             "значения. Требуется обнаружить и вывести все простые циклы, сумма весов дуг которых строго меньше " +
+             "нуля (отрицательные циклы)."),
+            ("10. Алгоритм Диница (поиск максимального потока в транспортной сети)",
+             "Дана транспортная сеть — ориентированный граф G = (V, E), для каждой дуги которого задана её " +
+             "пропускная способность c(u, v) ≥ 0, а также выделены исток S и сток T.\r\n" +
+             "1. Реализовать нахождение величины максимального потока из S в T с помощью алгоритма Диница " +
+             "(с построением слоистой сети и поиском блокирующего потока).\r\n" +
+             "2. Подготовить набор тестовых примеров, наглядно демонстрирующих корректность и особенности работы " +
+             "алгоритма в различных граничных и типовых случаях (несвязные исток и сток, сеть с узкими " +
+             "«бутылочными горлышками», параллельные пути, откат потока по остаточным дугам).")
+        };
+
         public MainForm()
         {
             Text = "Визуализация алгоритмов на графах";
@@ -45,6 +115,8 @@ namespace ClassGraff_t1.Visual
             btnDelE.Click += (_, _) => RemoveEdge();
             var btnSave = new Button { Text = "Сохранить в файл…", AutoSize = true };
             btnSave.Click += SaveFile;
+            var btnHelp = new Button { Text = "Справка", AutoSize = true };
+            btnHelp.Click += (_, _) => ShowHelp();
 
             _lblFile.Text = "(граф не загружен)";
             _lblFile.AutoSize = true;
@@ -52,7 +124,7 @@ namespace ClassGraff_t1.Visual
             _lblFile.ForeColor = Color.DimGray;
 
             row1.Controls.AddRange(new Control[]
-                { btnOpen, btnDemo, btnRelayout, btnAddV, btnAddE, btnDelV, btnDelE, btnSave, _lblFile });
+                { btnOpen, btnDemo, btnRelayout, btnAddV, btnAddE, btnDelV, btnDelE, btnSave, btnHelp, _lblFile });
 
             _cmbAlgo.DropDownStyle = ComboBoxStyle.DropDownList;
             _cmbAlgo.Width = 300;
@@ -70,6 +142,7 @@ namespace ClassGraff_t1.Visual
                 "Максимальный поток A → B (Диниц)"
             });
             _cmbAlgo.SelectedIndex = 6;
+            _cmbAlgo.SelectedIndexChanged += (_, _) => AutoPickFile();
 
             _cmbA.DropDownStyle = ComboBoxStyle.DropDownList;
             _cmbA.Width = 80;
@@ -149,6 +222,163 @@ namespace ClassGraff_t1.Visual
 
         private static Label Lbl(string t) =>
             new() { Text = t, AutoSize = true, Margin = new Padding(10, 8, 2, 3) };
+
+        // При смене алгоритма автоматически загружает файл с подходящим примером графа
+        private void AutoPickFile()
+        {
+            int i = _cmbAlgo.SelectedIndex;
+            if (i < 0 || i >= AlgorithmFiles.Length) return;
+            string? name = AlgorithmFiles[i];
+            if (name == null) return;
+
+            string path = Path.Combine(AppContext.BaseDirectory, name);
+            if (!File.Exists(path)) path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "ClassGraff_t1", name);
+            if (!File.Exists(path))
+            {
+                _lblFile.Text = $"файл {name} не найден";
+                return;
+            }
+
+            _log.Clear();
+            WithLog(() =>
+            {
+                SetGraph(new Graph(path), Path.GetFileName(path));
+                _txtSource.Text = File.ReadAllText(path);
+            });
+        }
+
+        private void ShowHelp()
+        {
+            using var form = new Form
+            {
+                Text = "Справка",
+                StartPosition = FormStartPosition.CenterParent,
+                ClientSize = new Size(720, 540),
+                MinimizeBox = false,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                BackColor = Color.White
+            };
+            var root = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(28) };
+            form.Controls.Add(root);
+
+            var titleFont = new Font("Segoe UI", 16f, FontStyle.Bold);
+            var textFont = new Font("Segoe UI", 10.5f);
+
+            void ShowIntro()
+            {
+                root.Controls.Clear();
+                var layout = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Color.White };
+                layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+                layout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // заголовок
+                layout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // описание
+                layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f)); // кнопки
+
+                layout.Controls.Add(new Label
+                {
+                    Text = "Визуализация алгоритмов на графах",
+                    Font = titleFont,
+                    AutoSize = true,
+                    Anchor = AnchorStyles.Top
+                }, 0, 0);
+
+                layout.Controls.Add(new Label
+                {
+                    Text = HelpIntro,
+                    Font = textFont,
+                    AutoSize = true,
+                    MaximumSize = new Size(root.Width - 70, 0),
+                    ForeColor = Color.FromArgb(60, 60, 60),
+                    Anchor = AnchorStyles.Top
+                }, 0, 1);
+
+                // кнопки по центру, с отступами между собой
+                var buttons = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    FlowDirection = FlowDirection.TopDown,
+                    WrapContents = false,
+                    AutoScroll = true,
+                    BackColor = Color.White,
+                    Padding = new Padding(0, 12, 0, 0)
+                };
+                int i = 0;
+                foreach (var (t, body) in HelpTasks)
+                {
+                    string title = t, text = body;
+                    var btn = new Button
+                    {
+                        Text = title,
+                        Width = 460,
+                        Height = 38,
+                        Margin = new Padding(0, 0, 0, 10),
+                        Font = new Font("Segoe UI", 10f),
+                        TextAlign = ContentAlignment.MiddleCenter,
+                        Anchor = AnchorStyles.None // центрируется в ячейке TableLayoutPanel
+                    };
+                    int idx = i++;
+                    btn.Click += (_, _) => ShowTask(idx);
+                    buttons.Controls.Add(btn);
+                }
+                var cell = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Color.White };
+                cell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+                cell.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+                cell.Controls.Add(buttons, 0, 0);
+                layout.Controls.Add(cell, 0, 2);
+
+                root.Controls.Add(layout);
+            }
+
+            void ShowTask(int idx)
+            {
+                root.Controls.Clear();
+                var (title, body) = HelpTasks[idx];
+
+                var layout = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Color.White };
+                layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+                layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+                layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+                layout.Controls.Add(new Label
+                {
+                    Text = title,
+                    Font = new Font("Segoe UI", 13f, FontStyle.Bold),
+                    AutoSize = true,
+                    MaximumSize = new Size(root.Width - 70, 0)
+                }, 0, 0);
+
+                layout.Controls.Add(new Label
+                {
+                    Text = body,
+                    Font = textFont,
+                    AutoSize = true,
+                    MaximumSize = new Size(root.Width - 70, 0),
+                    ForeColor = Color.FromArgb(45, 45, 45)
+                }, 0, 1);
+
+                var back = new Button
+                {
+                    Text = "← Вернуться к списку",
+                    AutoSize = true,
+                    Height = 34,
+                    Padding = new Padding(12, 0, 12, 0),
+                    Font = new Font("Segoe UI", 10f),
+                    Anchor = AnchorStyles.None,
+                    Margin = new Padding(0, 10, 0, 0)
+                };
+                back.Click += (_, _) => ShowIntro();
+                var cell = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Color.White };
+                cell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+                cell.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+                cell.Controls.Add(back, 0, 0);
+                layout.Controls.Add(cell, 0, 2);
+
+                root.Controls.Add(layout);
+            }
+
+            ShowIntro();
+            form.ShowDialog(this);
+        }
 
         private void OpenFile(object? sender, EventArgs e)
         {
